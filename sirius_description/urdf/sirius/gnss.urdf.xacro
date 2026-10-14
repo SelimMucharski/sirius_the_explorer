@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://wiki.ros.org/xacro">
-<xacro:macro name="gnss" params="prefix:='' material collisions:=${xacro.load_yaml('$(find sirius_description)/urdf/sirius/collisions.yaml')} datum:=^ elevation:=^ horizontal_cep:=1.0 vertical_cep:=1.5 rate:=20.0 gazebo_origin:=^">
+<xacro:macro name="gnss" params="prefix:='' material collisions:=${xacro.load_yaml('$(find sirius_description)/urdf/sirius/collisions.yaml')} datum:=^ elevation:=^ horizontal_cep:=1.0 vertical_cep:=1.5 rate:=20.0">
   <xacro:property name="_prefix" value="${prefix + '_' if prefix else ''}"/>
   <xacro:property name="vertical_stddev" value="${vertical_cep * 0.8493218002880191}"/>
   <xacro:property name="horizontal_stddev" value="${horizontal_cep * 0.8493218002880191}"/>
@@ -26,7 +26,7 @@
     <sensor name="${prefix}_gnss_sensor" type="navsat">
       <always_on>1</always_on>
       <update_rate>20</update_rate>
-      <topic>/${prefix}/gps/fix</topic>
+      <topic>/${_prefix}gps/fix</topic>
       <gz_frame_id>${prefix}gnss</gz_frame_id>
       <navsat>
         <position_sensing>

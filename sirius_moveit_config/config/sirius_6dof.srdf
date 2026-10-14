@@ -5,6 +5,13 @@
     <chain base_link="root_link" tip_link="tcp_connector"/>
   </group>
 
+  <group name="gripper">
+    <link name="gripper_left"/>
+    <link name="gripper_right"/>
+    <joint name="joint_gripper_left"/>
+    <joint name="joint_gripper_right"/>
+  </group>
+
   <group name="wrist">
     <chain base_link="link_3" tip_link="tcp_connector"/>
   </group>
@@ -36,11 +43,26 @@
     <joint name="joint_6" value="0"/>
   </group_state>
 
-  <end_effector name="gripper_eef" parent_link="link_5" group="arm"/>
+  <group_state name="work" group="arm">
+    <joint name="joint_1" value="0"/>
+    <joint name="joint_2" value="0.5"/>
+    <joint name="joint_3" value="1.0"/>
+    <joint name="joint_4" value="0"/>
+    <joint name="joint_5" value="0.8"/>
+    <joint name="joint_6" value="0"/>
+  </group_state>
 
-  <virtual_joint name="arm_to_rover" type="fixed"
-                 parent_frame="platform"
-                 child_link="root_link"/>
+  <group_state name="open" group="gripper">
+    <joint name="joint_gripper_left" value="0.0326"/>
+    <joint name="joint_gripper_right" value="0.0326"/>
+  </group_state>
+
+  <group_state name="closed" group="gripper">
+    <joint name="joint_gripper_left" value="0"/>
+    <joint name="joint_gripper_right" value="0"/>
+  </group_state>
+
+  <end_effector name="gripper_eef" parent_link="tcp_connector" group="gripper" parent_group="arm"/>
 
   <passive_joint name="front_left_wheel_joint"/>
   <passive_joint name="back_left_wheel_joint"/>
@@ -56,7 +78,261 @@
   <disable_collisions link1="tcp_connector" link2="gripper_left"  reason="Adjacent"/>
   <disable_collisions link1="tcp_connector" link2="gripper_right" reason="Adjacent"/>
   <disable_collisions link1="tcp_connector" link2="wrist_camera"  reason="Adjacent"/>
+  <disable_collisions link1="gripper_left"  link2="gripper_right" reason="Default"/>
 
+  <disable_collisions link1="back_left_inner_rim" link2="back_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="back_left_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="back_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="back_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="back_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="back_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="back_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="front_camera" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="front_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="gnss" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="back_left_inner_rim" link2="platform" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="back_left_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="back_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="back_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="back_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="back_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="back_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="front_camera" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="front_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="gnss" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="back_left_outer_rim" link2="platform" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="back_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="back_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="back_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="back_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="back_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="front_camera" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="front_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="gnss" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="back_left_suspension" link2="platform" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="back_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="back_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="back_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="back_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="front_camera" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="front_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="gnss" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="back_left_wheel" link2="platform" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="back_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="back_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="back_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="front_camera" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="front_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="gnss" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="back_right_inner_rim" link2="platform" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="back_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="back_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="front_camera" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="front_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="gnss" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="back_right_outer_rim" link2="platform" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="back_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="front_camera" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="front_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="gnss" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="back_right_suspension" link2="platform" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="front_camera" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="front_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="gnss" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="back_right_wheel" link2="platform" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="front_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="gnss" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="front_camera" link2="platform" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="gnss" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="front_left_inner_rim" link2="platform" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="gnss" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="front_left_outer_rim" link2="platform" reason="Never"/>
+  <disable_collisions link1="front_left_suspension" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="front_left_suspension" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="front_left_suspension" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="front_left_suspension" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="front_left_suspension" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="front_left_suspension" link2="gnss" reason="Never"/>
+  <disable_collisions link1="front_left_suspension" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="front_left_suspension" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="front_left_suspension" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="front_left_suspension" link2="platform" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="gnss" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="platform" reason="Never"/>
+  <disable_collisions link1="front_right_inner_rim" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="front_right_inner_rim" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="front_right_inner_rim" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="front_right_inner_rim" link2="gnss" reason="Never"/>
+  <disable_collisions link1="front_right_inner_rim" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="front_right_inner_rim" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="front_right_inner_rim" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="front_right_inner_rim" link2="platform" reason="Never"/>
+  <disable_collisions link1="front_right_outer_rim" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="front_right_outer_rim" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="front_right_outer_rim" link2="gnss" reason="Never"/>
+  <disable_collisions link1="front_right_outer_rim" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="front_right_outer_rim" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="front_right_outer_rim" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="front_right_outer_rim" link2="platform" reason="Never"/>
+  <disable_collisions link1="front_right_suspension" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="front_right_suspension" link2="gnss" reason="Never"/>
+  <disable_collisions link1="front_right_suspension" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="front_right_suspension" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="front_right_suspension" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="front_right_suspension" link2="platform" reason="Never"/>
+  <disable_collisions link1="front_right_wheel" link2="gnss" reason="Never"/>
+  <disable_collisions link1="front_right_wheel" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="front_right_wheel" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="front_right_wheel" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="front_right_wheel" link2="platform" reason="Never"/>
+  <disable_collisions link1="gnss" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="gnss" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="gnss" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="gnss" link2="platform" reason="Never"/>
+  <disable_collisions link1="indicator_light" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="indicator_light" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="indicator_light" link2="platform" reason="Never"/>
+  <disable_collisions link1="mast_back_camera" link2="mast_front_camera" reason="Never"/>
+  <disable_collisions link1="mast_back_camera" link2="platform" reason="Never"/>
+  <disable_collisions link1="mast_front_camera" link2="platform" reason="Never"/>
+
+  <disable_collisions link1="root_link" link2="back_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="root_link" link2="back_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="root_link" link2="back_left_suspension" reason="Never"/>
+  <disable_collisions link1="root_link" link2="back_left_wheel" reason="Never"/>
+  <disable_collisions link1="root_link" link2="back_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="root_link" link2="back_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="root_link" link2="back_right_suspension" reason="Never"/>
+  <disable_collisions link1="root_link" link2="back_right_wheel" reason="Never"/>
+  <disable_collisions link1="root_link" link2="front_camera" reason="Never"/>
+  <disable_collisions link1="root_link" link2="front_left_inner_rim" reason="Never"/>
+  <disable_collisions link1="root_link" link2="front_left_outer_rim" reason="Never"/>
+  <disable_collisions link1="root_link" link2="front_left_suspension" reason="Never"/>
+  <disable_collisions link1="root_link" link2="front_left_wheel" reason="Never"/>
+  <disable_collisions link1="root_link" link2="front_right_inner_rim" reason="Never"/>
+  <disable_collisions link1="root_link" link2="front_right_outer_rim" reason="Never"/>
+  <disable_collisions link1="root_link" link2="front_right_suspension" reason="Never"/>
+  <disable_collisions link1="root_link" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="root_link" link2="gnss" reason="Never"/>
+  <disable_collisions link1="root_link" link2="indicator_light" reason="Never"/>
+  <disable_collisions link1="root_link" link2="mast_back_camera" reason="Never"/>
+  <disable_collisions link1="root_link" link2="mast_front_camera" reason="Never"/>
   <disable_collisions link1="root_link"  link2="platform" reason="Never"/>
   <disable_collisions link1="link_1"     link2="platform" reason="Never"/>
   <disable_collisions link1="link_1"     link2="root_link" reason="Never"/>

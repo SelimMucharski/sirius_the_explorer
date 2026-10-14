@@ -1,8 +1,0 @@
-change_mode_button: back_button
-
-mode: 0
-
-gear: 1
-gear_1_max_speed: 10
-gear_2_max_speed: 50
-gear_3_max_speed: 100

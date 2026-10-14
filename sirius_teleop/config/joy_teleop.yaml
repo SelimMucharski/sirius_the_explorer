@@ -1,0 +1,29 @@
+joy_node:
+  ros__parameters:
+    deadzone: 0.05
+    autorepeat_rate: 20.0
+
+joy_teleop:
+  ros__parameters:
+    max_linear: 0.5
+    max_angular: 1.0
+    deadzone: 0.05
+    base_frame: base_link
+    arm_frame: root_link
+    gripper_joints: [joint_gripper_left, joint_gripper_right]
+    gripper_motion_time: 0.5
+    gripper_open_position: 0.0326
+    gripper_closed_position: 0.0
+    layout:
+      axis_left_x: 0
+      axis_left_y: 1
+      axis_right_x: 2
+      axis_right_y: 3
+      button_gripper_open: 0
+      button_gripper_close: 1
+      button_drive: 9
+      button_arm: 10
+      button_up: 11
+      button_down: 12
+      button_left: 13
+      button_right: 14

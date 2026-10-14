@@ -1,4 +1,0 @@
-imu_topic: "/front_camera/imu/data"
-imu_rate: 200
-measure_rate: 200
-sequence_time: 86201
