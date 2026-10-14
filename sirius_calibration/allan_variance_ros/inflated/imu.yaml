@@ -1,0 +1,9 @@
+accelerometer_noise_density: 0.010244178296533723
+accelerometer_random_walk: 0.004161810308932516
+
+gyroscope_noise_density: 0.001553952358385786
+gyroscope_random_walk: 2.501600029485788e-06
+
+rostopic: '/front_camera/imu/data' 
+update_rate: 200 
+
