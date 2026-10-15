@@ -29,6 +29,12 @@ def _spawner(controller, *extra_args, condition=None):
 def generate_launch_description():
     gazebo_pkg = get_package_share_directory('sirius_gazebo')
     description_pkg = get_package_share_directory('sirius_description')
+    
+    try:
+        probe_pkg = get_package_share_directory('probe_supervisor')
+        probe_objects_path = os.path.dirname(probe_pkg)
+    except Exception:
+        probe_objects_path = None
 
     manipulator = LaunchConfiguration('manipulator')
     world = LaunchConfiguration('world')
@@ -44,8 +50,13 @@ def generate_launch_description():
         value_type=str,
     )
 
-    resource_path = AppendEnvironmentVariable(
+    resource_path_description = AppendEnvironmentVariable(
         'GZ_SIM_RESOURCE_PATH', os.path.dirname(description_pkg))
+    resource_path_models = AppendEnvironmentVariable(
+        'GZ_SIM_RESOURCE_PATH', os.path.join(gazebo_pkg, 'models'))
+
+    resource_path_probe = AppendEnvironmentVariable(
+        'GZ_SIM_RESOURCE_PATH', probe_pkg) if probe_pkg else None
 
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
@@ -108,7 +119,7 @@ def generate_launch_description():
                  spawn_gripper_controller],
     ))
 
-    return LaunchDescription([
+    launch_actions = [
         DeclareLaunchArgument('manipulator', default_value='none',
                               choices=['none', '6DOF'],
                               description='Which manipulator variant is simulated'),
@@ -121,10 +132,19 @@ def generate_launch_description():
         DeclareLaunchArgument('y', default_value='0.0'),
         DeclareLaunchArgument('z', default_value='0.05'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
-        resource_path,
+        resource_path_description,
+        resource_path_models,
+    ]
+
+    if resource_path_probe:
+        launch_actions.append(resource_path_probe)
+
+    launch_actions.extend([
         gz_sim,
         robot_state_publisher,
         spawn_robot,
         bridge,
         spawn_controllers_after_robot,
     ])
+
+    return LaunchDescription(launch_actions)
