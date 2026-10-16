@@ -1,8 +1,10 @@
+import math
 import os
+import xml.etree.ElementTree as ET
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
@@ -16,6 +18,17 @@ def _include(package, launch_file, arguments, condition=None):
         launch_arguments=arguments.items(),
         condition=condition,
     )
+
+
+def _world_datum(world_file):
+    sc = ET.parse(world_file).getroot().find('world').find('spherical_coordinates')
+    if sc is None:
+        raise RuntimeError(
+            f'{world_file}: no <spherical_coordinates> (needed by localization:=gnss)')
+
+    def value(tag):
+        return float(sc.findtext(tag, '0'))
+    return [value('latitude_deg'), value('longitude_deg'), math.radians(value('heading_deg'))]
 
 
 def generate_launch_description():
@@ -32,6 +45,7 @@ def generate_launch_description():
         'manipulator': manipulator,
         'world': LaunchConfiguration('world'),
         'headless': LaunchConfiguration('headless'),
+        'yaw': LaunchConfiguration('yaw'),
     })
 
     ekf_odom = Node(
@@ -43,13 +57,31 @@ def generate_launch_description():
         output='screen',
     )
 
+    no_gnss = IfCondition(PythonExpression(
+        ["'", LaunchConfiguration('localization'), "' == 'none'"]))
+
     map_to_odom = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
         name='map_to_odom',
         arguments=['--frame-id', 'map', '--child-frame-id', 'odom'],
         parameters=[{'use_sim_time': True}],
+        condition=no_gnss,
     )
+
+    def gnss_odom_correction(context):
+        if LaunchConfiguration('localization').perform(context) != 'gnss':
+            return []
+        lat, lon, heading = _world_datum(LaunchConfiguration('world').perform(context))
+        return [Node(
+            package='sirius_navigation',
+            executable='gnss_odom_correction.py',
+            name='gnss_odom_correction',
+            parameters=[{'use_sim_time': True, 'datum_latitude': lat, 'datum_longitude': lon,
+                         'datum_heading': heading,
+                         'odom_yaw': float(LaunchConfiguration('yaw').perform(context))}],
+            output='screen',
+        )]
 
     navigation = _include('sirius_navigation', 'nav2.launch.py', {
         'use_sim_time': 'true',
@@ -91,9 +123,14 @@ def generate_launch_description():
         DeclareLaunchArgument('rviz', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('teleop', default_value='false', choices=['true', 'false'],
                               description='Start gamepad teleoperation (sirius_teleop)'),
+        DeclareLaunchArgument('localization', default_value='gnss', choices=['gnss', 'none'],
+                              description='map->odom corrected by GNSS (gnss) or static (none)'),
+        DeclareLaunchArgument('yaw', default_value='0.0',
+                              description='Rover heading at spawn in the world frame [rad]'),
         gazebo,
         ekf_odom,
         map_to_odom,
+        OpaqueFunction(function=gnss_odom_correction),
         navigation,
         nav2_rviz,
         moveit,
