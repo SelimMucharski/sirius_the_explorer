@@ -1,0 +1,21 @@
+/front/probe_detector:
+  ros__parameters:
+    weights: models/probe_front_oak_d_w.pt
+    imgsz: 640
+    detector_conf: 0.25
+    min_score: 0.3
+    max_spread: 0.08
+    duplicate_distance: 0.06
+    target_frame: ''
+    publish_debug_image: false
+
+/wrist/probe_detector:
+  ros__parameters:
+    weights: models/probe_wrist_oak_d_sr.pt
+    imgsz: 960
+    detector_conf: 0.25
+    min_score: 0.3
+    max_spread: 0.05
+    duplicate_distance: 0.06
+    target_frame: ''
+    publish_debug_image: false

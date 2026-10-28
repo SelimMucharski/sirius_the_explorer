@@ -30,6 +30,48 @@ class ObstacleFilter:
 
 
 @dataclass(frozen=True)
+class TerrainPrior:
+    heights: np.ndarray
+    origin_x: float
+    origin_y: float
+    resolution: float
+    margin: float = 0.05
+    fit_tolerance: float = 0.05
+    min_fit_points: int = 30
+
+    def __post_init__(self):
+        if self.heights.ndim != 2 or self.resolution <= 0.0 or self.margin < 0.0:
+            raise ValueError('invalid terrain prior')
+
+    def height_at(self, xy: np.ndarray) -> np.ndarray:
+        j = np.floor((xy[:, 0] - self.origin_x) / self.resolution).astype(np.int64)
+        i = np.floor((xy[:, 1] - self.origin_y) / self.resolution).astype(np.int64)
+        rows, cols = self.heights.shape
+        inside = (i >= 0) & (i < rows) & (j >= 0) & (j < cols)
+        h = np.full(xy.shape[0], np.nan)
+        h[inside] = self.heights[i[inside], j[inside]]
+        return h
+
+
+def fit_ground_offset(xy: np.ndarray, residual: np.ndarray, tolerance: float,
+                      min_points: int = 30, iterations: int = 4):
+    keep = np.isfinite(residual)
+    coef = None
+    for _ in range(iterations):
+        if keep.sum() < min_points:
+            return coef
+        x, y, r = xy[keep, 0], xy[keep, 1], residual[keep]
+        if np.ptp(x) > 0.5 and np.ptp(y) > 0.5:
+            a = np.column_stack([np.ones_like(x), x, y])
+            coef = np.linalg.lstsq(a, r, rcond=None)[0]
+        else:
+            coef = np.array([np.median(r), 0.0, 0.0])
+        dev = residual - (coef[0] + coef[1] * xy[:, 0] + coef[2] * xy[:, 1])
+        keep = np.isfinite(residual) & (dev < tolerance) & (dev > -0.3)
+    return coef
+
+
+@dataclass(frozen=True)
 class OrientedBox:
     rotation: np.ndarray
     center: np.ndarray
@@ -70,8 +112,21 @@ def _local_ground(base: np.ndarray, cell: float) -> np.ndarray:
     return neigh_min[ij[:, 0], ij[:, 1]]
 
 
+def height_above_prior(base: np.ndarray, local_height: np.ndarray, min_height: float,
+                       prior: TerrainPrior, base_to_map) -> np.ndarray:
+    rot, trans = base_to_map
+    in_map = base @ np.asarray(rot).T + np.asarray(trans)
+    residual = in_map[:, 2] - prior.height_at(in_map[:, :2])
+    candidates = np.where(local_height < min_height, residual, np.nan)
+    coef = fit_ground_offset(base[:, :2], candidates, prior.fit_tolerance, prior.min_fit_points)
+    if coef is None:
+        return np.full(base.shape[0], np.nan)
+    return residual - (coef[0] + coef[1] * base[:, 0] + coef[2] * base[:, 1])
+
+
 def classify_points(points_optical: np.ndarray, rotation: np.ndarray, translation: np.ndarray,
-                    f: ObstacleFilter, self_boxes=(), self_padding: float = 0.0):
+                    f: ObstacleFilter, self_boxes=(), self_padding: float = 0.0,
+                    prior: TerrainPrior = None, base_to_map=None):
     rng = np.linalg.norm(points_optical, axis=1)
     pts = points_optical[(rng >= f.min_range) & (rng <= f.max_range)]
     base = remove_points_in_boxes(pts @ rotation.T + translation, self_boxes, self_padding)
@@ -79,6 +134,9 @@ def classify_points(points_optical: np.ndarray, rotation: np.ndarray, translatio
         empty = np.zeros((0, 3), dtype=np.float32)
         return empty, empty
     height = base[:, 2] - _local_ground(base, f.ground_cell_size)
+    if prior is not None and base_to_map is not None:
+        above = height_above_prior(base, height, f.min_height, prior, base_to_map) - prior.margin
+        height = np.where(np.isfinite(above), np.maximum(height, above), height)
     obstacle = (height >= f.min_height) & (height <= f.max_height)
     ground = height < f.min_height
     return base[obstacle].astype(np.float32), base[ground].astype(np.float32)

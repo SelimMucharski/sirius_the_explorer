@@ -3,7 +3,7 @@ import os
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.conditions import IfCondition
 from launch.substitutions import Command, LaunchConfiguration
 from launch_ros.actions import Node
@@ -41,21 +41,25 @@ def generate_launch_description():
         {'use_sim_time': use_sim_time},
     ]
 
-    move_group = Node(
-        package='moveit_ros_move_group',
-        executable='move_group',
-        parameters=model_params + [
-            {
-                'planning_pipelines': ['ompl'],
-                'default_planning_pipeline': 'ompl',
-                'ompl': _load_yaml(os.path.join(moveit_pkg, 'config', 'ompl_planning.yaml')),
-            },
-            _load_yaml(os.path.join(moveit_pkg, 'config', 'moveit_controllers.yaml')),
-            {'sensors': ['']},
-            {'octomap_resolution': 0.0},
-        ],
-        output='screen',
-    )
+    def move_group(context):
+        if LaunchConfiguration('octomap').perform(context) == 'true':
+            octomap = _load_yaml(os.path.join(moveit_pkg, 'config', 'sensors_3d.yaml'))
+        else:
+            octomap = {'sensors': [''], 'octomap_resolution': 0.0}
+        return [Node(
+            package='moveit_ros_move_group',
+            executable='move_group',
+            parameters=model_params + [
+                {
+                    'planning_pipelines': ['ompl'],
+                    'default_planning_pipeline': 'ompl',
+                    'ompl': _load_yaml(os.path.join(moveit_pkg, 'config', 'ompl_planning.yaml')),
+                },
+                _load_yaml(os.path.join(moveit_pkg, 'config', 'moveit_controllers.yaml')),
+                octomap,
+            ],
+            output='screen',
+        )]
 
     add_ground = Node(
         package='sirius_moveit_config',
@@ -93,7 +97,10 @@ def generate_launch_description():
                               description='Start RViz with the MotionPlanning plugin'),
         DeclareLaunchArgument('use_servo', default_value='true',
                               description='Start MoveIt Servo (realtime arm jogging)'),
-        move_group,
+        DeclareLaunchArgument('octomap', default_value='false',
+                              description='Octomap from the front depth camera '
+                                          '(needs obstacle_cloud, e.g. from Nav2 bringup)'),
+        OpaqueFunction(function=move_group),
         add_ground,
         servo,
         rviz,

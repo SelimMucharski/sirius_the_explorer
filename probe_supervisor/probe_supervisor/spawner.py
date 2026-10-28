@@ -1,3 +1,4 @@
+import math
 import os
 import random
 import subprocess
@@ -12,8 +13,10 @@ from visualization_msgs.msg import Marker, MarkerArray
 from ament_index_python.packages import get_package_share_directory
 
 from probe_supervisor_interfaces.srv import SpawnRandomProbes
-from probe_supervisor.domain.spawn_area import RectangleArea
-from probe_supervisor.domain.orientation import sample_orientation
+from probe_supervisor.domain.spawn_area import MaskedArea, RectangleArea, TraversabilityMask
+from probe_supervisor.domain.orientation import Orientation, sample_orientation
+from probe_supervisor.domain.upright import (
+    Footprints, HeightGrid, sample_upright, UprightParams)
 from probe_supervisor.domain.placement import (
     KeepOutCircle, PlacementConstraints, sample_positions)
 
@@ -32,6 +35,17 @@ class ProbeSpawnerNode(Node):
         self.declare_parameter('keep_out_y', 0.0)
         self.declare_parameter('keep_out_radius', 1.0)
         self.declare_parameter('max_attempts_per_probe', 200)
+        self.declare_parameter('traversability_map', '')
+        self.declare_parameter('map_clearance', 0.5)
+        self.declare_parameter('spawn_map', '')
+        self.declare_parameter('track_poses', True)
+        self.declare_parameter('upright_fraction', 0.0)
+        self.declare_parameter('upright_bury_min', 0.25)
+        self.declare_parameter('upright_bury_max', 0.45)
+        self.declare_parameter('upright_max_tilt_deg', 12.0)
+        self.declare_parameter('heightmap', '')
+        self.declare_parameter('upright_keep_out', '')
+        self._maps = {}
         self.declare_parameter('random_seed', -1)
 
         seed = self.get_parameter('random_seed').value
@@ -77,6 +91,23 @@ class ProbeSpawnerNode(Node):
             response.success = False
             response.message = str(e)
             return response
+        masks = {}
+        for name in ('traversability_map', 'spawn_map'):
+            path = p(name)
+            if not path:
+                continue
+            if path not in self._maps:
+                try:
+                    self._maps[path] = TraversabilityMask.load(path)
+                except (OSError, KeyError, ValueError) as e:
+                    response.success = False
+                    response.message = f'Cannot load {name} {path}: {e}'
+                    self.get_logger().error(response.message)
+                    return response
+            masks[name] = self._maps[path]
+        if 'traversability_map' in masks:
+            area = MaskedArea(area, masks['traversability_map'], p('map_clearance'),
+                              masks.get('spawn_map'))
 
         constraints = PlacementConstraints(
             min_separation=p('min_separation'),
@@ -90,9 +121,17 @@ class ProbeSpawnerNode(Node):
 
         positions = sample_positions(area, request.count, existing, constraints, self.rng)
 
+        upright = UprightParams(p('upright_fraction'), p('upright_bury_min'),
+                                p('upright_bury_max'), p('upright_max_tilt_deg'))
+        ground = foot = None
+        if upright.fraction > 0 and p('heightmap'):
+            ground = self._load(p('heightmap'), HeightGrid.load)
+            if p('upright_keep_out'):
+                foot = self._load(p('upright_keep_out'), Footprints.load)
         errors = []
         for x, y in positions:
-            name, error = self.spawn_probe(x, y, p('spawn_z'))
+            pose = sample_upright(self.rng, x, y, ground, upright, foot) if ground else None
+            name, error = self.spawn_probe(x, y, p('spawn_z'), pose)
             if name:
                 response.names.append(name)
             else:
@@ -111,9 +150,22 @@ class ProbeSpawnerNode(Node):
             self.get_logger().warn(response.message)
         return response
 
-    def spawn_probe(self, x, y, z):
-        q = sample_orientation(self.rng)
-        roll, pitch, yaw = q.to_rpy()
+    def _load(self, path, loader):
+        if path not in self._maps:
+            self._maps[path] = loader(path)
+        return self._maps[path]
+
+    def spawn_probe(self, x, y, z, upright=None):
+        if upright is None:
+            q = sample_orientation(self.rng)
+            roll, pitch, yaw = q.to_rpy()
+        else:
+            z, roll, pitch, yaw = upright
+            cr, sr = math.cos(roll / 2), math.sin(roll / 2)
+            cp, sp = math.cos(pitch / 2), math.sin(pitch / 2)
+            cy, sy = math.cos(yaw / 2), math.sin(yaw / 2)
+            q = Orientation(sr * cp * cy - cr * sp * sy, cr * sp * cy + sr * cp * sy,
+                            cr * cp * sy - sr * sp * cy, cr * cp * cy + sr * sp * sy)
 
         try:
             pkg_dir = get_package_share_directory('probe_supervisor')
@@ -129,9 +181,15 @@ class ProbeSpawnerNode(Node):
         self.counter += 1
         name = f'probe_object_{self.counter}'
 
+        source = ['-file', sdf_path]
+        if upright is not None:
+            with open(sdf_path) as f:
+                sdf = f.read().replace('<model name="probe">',
+                                       '<model name="probe">\n    <static>true</static>', 1)
+            source = ['-string', sdf]
         cmd_spawn = [
             'ros2', 'run', 'ros_gz_sim', 'create',
-            '-file', sdf_path,
+            *source,
             '-name', name,
             '-x', f'{x}',
             '-y', f'{y}',
@@ -156,7 +214,9 @@ class ProbeSpawnerNode(Node):
             self.get_logger().error(f'Spawn error: {res.stderr}')
             return None, f'Spawn error: {res.stderr}'
 
-        self.bridge_processes[name] = subprocess.Popen(cmd_bridge)
+        track = self.get_parameter('track_poses').value
+        if track:
+            self.bridge_processes[name] = subprocess.Popen(cmd_bridge)
 
         initial_pose = Pose(
             position=Point(x=float(x), y=float(y), z=float(z)),
@@ -165,16 +225,18 @@ class ProbeSpawnerNode(Node):
         with self.lock:
             self.spawned_probes[name] = initial_pose
 
-        self.subscribers[name] = self.create_subscription(
-            Pose,
-            f'/model/{name}/pose',
-            lambda msg, n=name: self.pose_callback(msg, n),
-            10
-        )
+        if track:
+            self.subscribers[name] = self.create_subscription(
+                Pose,
+                f'/model/{name}/pose',
+                lambda msg, n=name: self.pose_callback(msg, n),
+                10
+            )
 
         self.get_logger().info(
-            f'Spawned {name} at ({x:.2f}, {y:.2f}) rpy ({roll:.2f}, {pitch:.2f}, {yaw:.2f}) '
-            'with bridge')
+            f'Spawned {name} at ({x:.2f}, {y:.2f}) rpy ({roll:.2f}, {pitch:.2f}, {yaw:.2f})'
+            + (f' upright (static, z={z:.3f})' if upright is not None else '')
+            + (' with bridge' if track else ''))
         return name, None
 
     def stop_bridges(self):
@@ -231,7 +293,7 @@ class ProbeSpawnerNode(Node):
 def main(args=None):
     rclpy.init(args=args)
     node = ProbeSpawnerNode()
-    executor = MultiThreadedExecutor()
+    executor = MultiThreadedExecutor(num_threads=2)
     executor.add_node(node)
 
     try:

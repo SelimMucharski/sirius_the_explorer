@@ -7,6 +7,7 @@ from moveit_msgs.srv import ApplyPlanningScene, GetPlanningScene
 from shape_msgs.msg import SolidPrimitive
 
 GROUND = 'ground'
+OCTOMAP = '<octomap>'
 
 
 def _call(node, client, request):
@@ -17,15 +18,17 @@ def _call(node, client, request):
     return future.result()
 
 
-def _allow_ground(acm, body_links):
+def _allow_ground(acm, body_links, objects=(GROUND, OCTOMAP)):
     names = list(acm.entry_names)
-    if GROUND not in names:
+    for obj in objects:
+        if obj in names:
+            continue
         for name, entry in zip(names, acm.entry_values):
             entry.enabled.append(name in body_links)
-        names.append(GROUND)
+        names.append(obj)
         acm.entry_values.append(AllowedCollisionEntry(
             enabled=[name in body_links for name in names[:-1]] + [False]))
-        acm.entry_names = names
+    acm.entry_names = names
     return acm
 
 
