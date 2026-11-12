@@ -7,6 +7,7 @@ from sirius_navigation.obstacle_cloud import (
     PinholeIntrinsics,
     TerrainPrior,
     classify_points,
+    classify_points_low,
     depth_to_points,
     filter_obstacles,
     fit_ground_offset,
@@ -40,6 +41,8 @@ def test_invalid_filter():
         ObstacleFilter(min_height=1.0, max_height=0.5)
     with pytest.raises(ValueError):
         ObstacleFilter(ground_cell_size=0.0)
+    with pytest.raises(ValueError):
+        ObstacleFilter(min_height=0.15, low_height=0.15)
 
 
 def test_center_pixel_projects_on_axis():
@@ -207,3 +210,27 @@ def test_invalid_prior():
         TerrainPrior(np.zeros(5), 0.0, 0.0, 0.1)
     with pytest.raises(ValueError):
         TerrainPrior(np.zeros((5, 5)), 0.0, 0.0, 0.0)
+
+
+LOW_FILTER = ObstacleFilter(min_height=0.15, max_height=1.3, stride=1, ground_cell_size=0.15,
+                            low_height=0.04)
+
+
+def test_pebble_is_low_obstacle_not_obstacle():
+    scene = np.vstack([ground_patch(0.5, 6.0, -1.0, 1.0), box(3.0, 0.0, 0.2, 0.08, step=0.02)])
+    obstacles, low, ground = classify_points_low(to_optical(scene), R_OPT_TO_BASE, T_CAM,
+                                                 LOW_FILTER, prior=flat_prior(),
+                                                 base_to_map=IDENTITY)
+    assert obstacles.shape[0] == 0
+    assert low.shape[0] > 0 and low[:, 2].min() >= 0.04
+    assert np.abs(low[:, 0] - 2.9).max() < 0.05
+    assert classify_points_low(to_optical(scene), R_OPT_TO_BASE, T_CAM, FILTER)[1].shape[0] == 0
+
+
+def test_prior_slope_is_not_a_low_obstacle():
+    xs = (np.arange(200) + 0.5) * 0.1 - 10.0
+    prior = TerrainPrior(np.tile(0.25 * xs, (200, 1)), -10.0, -10.0, 0.1)
+    incline = ground_patch(0.5, 6.0, -1.0, 1.0, height=lambda x, y: 0.25 * x)
+    _, low, _ = classify_points_low(to_optical(incline), R_OPT_TO_BASE, T_CAM, LOW_FILTER,
+                                    prior=prior, base_to_map=IDENTITY)
+    assert low.shape[0] == 0

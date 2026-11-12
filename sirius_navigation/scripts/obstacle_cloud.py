@@ -18,7 +18,7 @@ from sirius_navigation.obstacle_cloud import (
     OrientedBox,
     PinholeIntrinsics,
     TerrainPrior,
-    classify_points,
+    classify_points_low,
     depth_to_points,
 )
 
@@ -80,6 +80,7 @@ class ObstacleCloudNode(Node):
         self.declare_parameter('max_range', 8.0)
         self.declare_parameter('stride', 4)
         self.declare_parameter('ground_cell_size', 0.15)
+        self.declare_parameter('low_height', 0.04)
         self.declare_parameter('depth_scale', 0.001)
         self.declare_parameter('self_filter_links', ARM_LINKS)
         self.declare_parameter('self_filter_padding', 0.05)
@@ -92,7 +93,7 @@ class ObstacleCloudNode(Node):
         self._depth_scale = p('depth_scale').value
         self._filter = ObstacleFilter(p('min_height').value, p('max_height').value,
                                       p('min_range').value, p('max_range').value, p('stride').value,
-                                      p('ground_cell_size').value)
+                                      p('ground_cell_size').value, p('low_height').value)
         self._intrinsics = None
         self._self_links = list(p('self_filter_links').value)
         self._self_padding = p('self_filter_padding').value
@@ -108,6 +109,7 @@ class ObstacleCloudNode(Node):
         self._tf_listener = TransformListener(self._tf_buffer, self)
         self._obstacles_pub = self.create_publisher(PointCloud2, 'obstacles', 5)
         self._ground_pub = self.create_publisher(PointCloud2, 'ground', 5)
+        self._low_pub = self.create_publisher(PointCloud2, 'low_obstacles', 5)
         self.create_subscription(String, '/robot_description', self._on_description,
                                  QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.create_subscription(CameraInfo, 'depth/camera_info', self._on_info, qos_profile_sensor_data)
@@ -163,12 +165,14 @@ class ObstacleCloudNode(Node):
                                    throttle_duration_sec=5.0)
             return
         t = tf.transform.translation
-        obstacles, ground = classify_points(
+        obstacles, low, ground = classify_points_low(
             depth_to_points(depth, self._intrinsics, self._filter.stride),
             quaternion_to_matrix(tf.transform.rotation), np.array([t.x, t.y, t.z]), self._filter,
             self._self_boxes_in_base(), self._self_padding, self._prior, self._base_in_map())
         self._obstacles_pub.publish(self._to_cloud(obstacles, msg.header.stamp))
         self._ground_pub.publish(self._to_cloud(ground, msg.header.stamp))
+        if self._filter.low_height > 0.0:
+            self._low_pub.publish(self._to_cloud(low, msg.header.stamp))
 
     def _to_cloud(self, points: np.ndarray, stamp) -> PointCloud2:
         cloud = PointCloud2()

@@ -19,10 +19,13 @@ class ObstacleFilter:
     max_range: float = 8.0
     stride: int = 4
     ground_cell_size: float = 0.15
+    low_height: float = 0.0
 
     def __post_init__(self):
         if not 0.0 < self.min_height < self.max_height or self.min_range >= self.max_range:
             raise ValueError('invalid filter bounds')
+        if not 0.0 <= self.low_height < self.min_height:
+            raise ValueError('low_height must be in [0, min_height)')
         if self.stride < 1:
             raise ValueError('stride must be >= 1')
         if self.ground_cell_size <= 0.0:
@@ -127,19 +130,35 @@ def height_above_prior(base: np.ndarray, local_height: np.ndarray, min_height: f
 def classify_points(points_optical: np.ndarray, rotation: np.ndarray, translation: np.ndarray,
                     f: ObstacleFilter, self_boxes=(), self_padding: float = 0.0,
                     prior: TerrainPrior = None, base_to_map=None):
+    obstacles, _, ground = classify_points_low(points_optical, rotation, translation, f,
+                                               self_boxes, self_padding, prior, base_to_map)
+    return obstacles, ground
+
+
+def classify_points_low(points_optical: np.ndarray, rotation: np.ndarray,
+                        translation: np.ndarray, f: ObstacleFilter, self_boxes=(),
+                        self_padding: float = 0.0, prior: TerrainPrior = None, base_to_map=None):
+    empty = np.zeros((0, 3), dtype=np.float32)
     rng = np.linalg.norm(points_optical, axis=1)
     pts = points_optical[(rng >= f.min_range) & (rng <= f.max_range)]
     base = remove_points_in_boxes(pts @ rotation.T + translation, self_boxes, self_padding)
     if base.shape[0] == 0:
-        empty = np.zeros((0, 3), dtype=np.float32)
-        return empty, empty
-    height = base[:, 2] - _local_ground(base, f.ground_cell_size)
+        return empty, empty, empty
+    local = base[:, 2] - _local_ground(base, f.ground_cell_size)
+    height = local
+    above_prior = np.full(base.shape[0], np.nan)
     if prior is not None and base_to_map is not None:
-        above = height_above_prior(base, height, f.min_height, prior, base_to_map) - prior.margin
-        height = np.where(np.isfinite(above), np.maximum(height, above), height)
+        above_prior = height_above_prior(base, local, f.min_height, prior, base_to_map)
+        above = above_prior - prior.margin
+        height = np.where(np.isfinite(above), np.maximum(local, above), local)
     obstacle = (height >= f.min_height) & (height <= f.max_height)
     ground = height < f.min_height
-    return base[obstacle].astype(np.float32), base[ground].astype(np.float32)
+    low = np.zeros(base.shape[0], dtype=bool)
+    if f.low_height > 0.0:
+        low = (ground & (local >= f.low_height)
+               & ~(np.isfinite(above_prior) & (above_prior < f.low_height)))
+    return (base[obstacle].astype(np.float32), base[low].astype(np.float32),
+            base[ground].astype(np.float32))
 
 
 def filter_obstacles(points_optical: np.ndarray, rotation: np.ndarray, translation: np.ndarray,
