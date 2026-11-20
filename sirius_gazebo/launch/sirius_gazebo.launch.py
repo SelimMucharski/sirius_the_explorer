@@ -115,6 +115,14 @@ def generate_launch_description():
         output='screen',
         condition=IfCondition(throttle_clock),
     )
+    front_points = Node(
+        package='depth_image_proc', executable='point_cloud_xyz_node', name='front_points',
+        remappings=[('image_rect', '/front/depth/image_raw'),
+                    ('camera_info', '/front/depth/camera_info'),
+                    ('points', '/front/points')],
+        parameters=[{'use_sim_time': True}],
+        output='log',
+    )
     clock_throttle = Node(
         package='topic_tools', executable='throttle', name='clock_throttle',
         arguments=['messages', '/clock_raw', LaunchConfiguration('clock_rate'), '/clock'],
@@ -168,6 +176,7 @@ def generate_launch_description():
         bridge,
         bridge_raw_clock,
         clock_throttle,
+        front_points,
         spawn_controllers_after_robot,
     ])
 

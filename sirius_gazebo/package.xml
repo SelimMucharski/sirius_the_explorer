@@ -9,6 +9,7 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
+  <exec_depend>depth_image_proc</exec_depend>
   <exec_depend>sirius_description</exec_depend>
   <exec_depend>sirius_navigation</exec_depend>
   <exec_depend>sirius_moveit_config</exec_depend>

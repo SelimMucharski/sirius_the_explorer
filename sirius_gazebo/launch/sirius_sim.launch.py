@@ -25,7 +25,6 @@ def _world_datum(world_file):
     if sc is None:
         raise RuntimeError(
             f'{world_file}: no <spherical_coordinates> (needed by localization:=gnss)')
-
     def value(tag):
         return float(sc.findtext(tag, '0'))
     return [value('latitude_deg'), value('longitude_deg'), math.radians(value('heading_deg'))]
@@ -45,6 +44,9 @@ def generate_launch_description():
         'manipulator': manipulator,
         'world': LaunchConfiguration('world'),
         'headless': LaunchConfiguration('headless'),
+        'x': LaunchConfiguration('x'),
+        'y': LaunchConfiguration('y'),
+        'z': LaunchConfiguration('z'),
         'yaw': LaunchConfiguration('yaw'),
     })
 
@@ -64,7 +66,9 @@ def generate_launch_description():
         package='tf2_ros',
         executable='static_transform_publisher',
         name='map_to_odom',
-        arguments=['--frame-id', 'map', '--child-frame-id', 'odom'],
+        arguments=['--frame-id', 'map', '--child-frame-id', 'odom',
+                   '--x', LaunchConfiguration('x'), '--y', LaunchConfiguration('y'),
+                   '--yaw', LaunchConfiguration('yaw')],
         parameters=[{'use_sim_time': True}],
         condition=no_gnss,
     )
@@ -133,6 +137,11 @@ def generate_launch_description():
                               choices=['gnss', 'none', 'ground_truth'],
                               description='map->odom corrected by GNSS (gnss), static (none) '
                                           'or from the Gazebo pose (ground_truth)'),
+        DeclareLaunchArgument('x', default_value='0.0',
+                              description='Rover spawn position in the world frame [m]'),
+        DeclareLaunchArgument('y', default_value='0.0'),
+        DeclareLaunchArgument('z', default_value='0.05',
+                              description='Spawn height: ground at (x, y) + ~0.05 m'),
         DeclareLaunchArgument('yaw', default_value='0.0',
                               description='Rover heading at spawn in the world frame [rad]'),
         gazebo,

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="erc2026_dressing_medium">
+    <static>true</static>
+    <link name="link">
+
+      <visual name="visual">
+        <geometry><mesh><uri>meshes/dressing.obj</uri></mesh></geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

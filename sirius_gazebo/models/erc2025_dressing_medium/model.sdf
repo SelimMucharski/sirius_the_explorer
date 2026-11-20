@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <sdf version="1.9">
-  <model name="erc2025_dressing">
+  <model name="erc2025_dressing_medium">
     <static>true</static>
     <link name="link">
       <collision name="collision_m1_m4">

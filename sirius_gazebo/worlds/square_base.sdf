@@ -1,0 +1,294 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="square">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>50.06623240</latitude_deg>
+      <longitude_deg>19.91320025</longitude_deg>
+      <elevation>202.00</elevation>
+      <heading_deg>0.000</heading_deg>
+    </spherical_coordinates>
+    <scene>
+      <ambient>0.36 0.35 0.34 1</ambient>
+      <background>0.72 0.74 0.77 1</background>
+      <shadows>true</shadows>
+      <sky></sky>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.95 0.92 0.86 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.35 -0.8</direction>
+    </light>
+    <include>
+      <uri>model://square_terrain</uri>
+      <name>terrain</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <pose>0 0 -1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>300 300</size></plane></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="aruco_51">
+      <static>true</static>
+      <pose>-16.0000 -8.0000 0.0000 0 0 0</pose>
+      <link name="link">
+        <collision name="pole_collision">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+        </collision>
+        <visual name="pole">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+          <material>
+            <ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse>
+          </material>
+        </visual>
+        <collision name="cube_collision">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry><box><size>0.1929 0.1929 0.1929</size></box></geometry>
+        </collision>
+        <visual name="cube">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://aruco_tag/meshes/aruco_tag_cube.obj</uri>
+              <scale>0.1929 0.1929 0.1929</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <ambient>1 1 1 1</ambient>
+            <specular>0 0 0 1</specular>
+            <pbr><metal>
+              <albedo_map>model://aruco_tag/textures/5X5_100/51.png</albedo_map>
+              <roughness>1.0</roughness>
+              <metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="aruco_52">
+      <static>true</static>
+      <pose>-16.0000 8.0000 0.0000 0 0 0</pose>
+      <link name="link">
+        <collision name="pole_collision">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+        </collision>
+        <visual name="pole">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+          <material>
+            <ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse>
+          </material>
+        </visual>
+        <collision name="cube_collision">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry><box><size>0.1929 0.1929 0.1929</size></box></geometry>
+        </collision>
+        <visual name="cube">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://aruco_tag/meshes/aruco_tag_cube.obj</uri>
+              <scale>0.1929 0.1929 0.1929</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <ambient>1 1 1 1</ambient>
+            <specular>0 0 0 1</specular>
+            <pbr><metal>
+              <albedo_map>model://aruco_tag/textures/5X5_100/52.png</albedo_map>
+              <roughness>1.0</roughness>
+              <metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="aruco_53">
+      <static>true</static>
+      <pose>16.0000 -8.0000 0.0000 0 0 0</pose>
+      <link name="link">
+        <collision name="pole_collision">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+        </collision>
+        <visual name="pole">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+          <material>
+            <ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse>
+          </material>
+        </visual>
+        <collision name="cube_collision">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry><box><size>0.1929 0.1929 0.1929</size></box></geometry>
+        </collision>
+        <visual name="cube">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://aruco_tag/meshes/aruco_tag_cube.obj</uri>
+              <scale>0.1929 0.1929 0.1929</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <ambient>1 1 1 1</ambient>
+            <specular>0 0 0 1</specular>
+            <pbr><metal>
+              <albedo_map>model://aruco_tag/textures/5X5_100/53.png</albedo_map>
+              <roughness>1.0</roughness>
+              <metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="aruco_54">
+      <static>true</static>
+      <pose>16.0000 8.0000 0.0000 0 0 0</pose>
+      <link name="link">
+        <collision name="pole_collision">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+        </collision>
+        <visual name="pole">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+          <material>
+            <ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse>
+          </material>
+        </visual>
+        <collision name="cube_collision">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry><box><size>0.1929 0.1929 0.1929</size></box></geometry>
+        </collision>
+        <visual name="cube">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://aruco_tag/meshes/aruco_tag_cube.obj</uri>
+              <scale>0.1929 0.1929 0.1929</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <ambient>1 1 1 1</ambient>
+            <specular>0 0 0 1</specular>
+            <pbr><metal>
+              <albedo_map>model://aruco_tag/textures/5X5_100/54.png</albedo_map>
+              <roughness>1.0</roughness>
+              <metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="aruco_55">
+      <static>true</static>
+      <pose>0.0000 -16.0000 0.0000 0 0 0</pose>
+      <link name="link">
+        <collision name="pole_collision">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+        </collision>
+        <visual name="pole">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+          <material>
+            <ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse>
+          </material>
+        </visual>
+        <collision name="cube_collision">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry><box><size>0.1929 0.1929 0.1929</size></box></geometry>
+        </collision>
+        <visual name="cube">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://aruco_tag/meshes/aruco_tag_cube.obj</uri>
+              <scale>0.1929 0.1929 0.1929</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <ambient>1 1 1 1</ambient>
+            <specular>0 0 0 1</specular>
+            <pbr><metal>
+              <albedo_map>model://aruco_tag/textures/5X5_100/55.png</albedo_map>
+              <roughness>1.0</roughness>
+              <metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="aruco_56">
+      <static>true</static>
+      <pose>0.0000 16.0000 0.0000 0 0 0</pose>
+      <link name="link">
+        <collision name="pole_collision">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+        </collision>
+        <visual name="pole">
+          <pose>0 0 0.2500 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.5000</length></cylinder></geometry>
+          <material>
+            <ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse>
+          </material>
+        </visual>
+        <collision name="cube_collision">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry><box><size>0.1929 0.1929 0.1929</size></box></geometry>
+        </collision>
+        <visual name="cube">
+          <pose>0 0 0.5965 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>model://aruco_tag/meshes/aruco_tag_cube.obj</uri>
+              <scale>0.1929 0.1929 0.1929</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <ambient>1 1 1 1</ambient>
+            <specular>0 0 0 1</specular>
+            <pbr><metal>
+              <albedo_map>model://aruco_tag/textures/5X5_100/56.png</albedo_map>
+              <roughness>1.0</roughness>
+              <metalness>0.0</metalness>
+            </metal></pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

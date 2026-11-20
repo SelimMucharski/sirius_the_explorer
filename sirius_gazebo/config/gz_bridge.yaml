@@ -47,13 +47,6 @@
   gz_type_name: gz.msgs.CameraInfo
   direction: GZ_TO_ROS
 
-- ros_topic_name: /front/points
-  gz_topic_name: /front/camera/points
-  ros_type_name: sensor_msgs/msg/PointCloud2
-  gz_type_name: gz.msgs.PointCloudPacked
-  direction: GZ_TO_ROS
-  lazy: true
-
 - ros_topic_name: /front/left/image_raw
   gz_topic_name: /front/left/image_raw
   ros_type_name: sensor_msgs/msg/Image

@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="square_terrain">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <pose>0 0 -0.5 0 0 0</pose>
+        <geometry><box><size>40.0 40.0 1</size></box></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+      </collision>
+      <visual name="visual">
+        <geometry><mesh><uri>meshes/square_terrain.obj</uri></mesh></geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>
