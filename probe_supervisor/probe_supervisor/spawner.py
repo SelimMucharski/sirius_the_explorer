@@ -186,6 +186,8 @@ class ProbeSpawnerNode(Node):
             with open(sdf_path) as f:
                 sdf = f.read().replace('<model name="probe">',
                                        '<model name="probe">\n    <static>true</static>', 1)
+            mesh_dir = os.path.join(os.path.dirname(os.path.abspath(sdf_path)), 'meshes')
+            sdf = sdf.replace('<uri>meshes/', f'<uri>file://{mesh_dir}/')
             source = ['-string', sdf]
         cmd_spawn = [
             'ros2', 'run', 'ros_gz_sim', 'create',

@@ -47,7 +47,7 @@ class Footprints:
     def load(yaml_path: str) -> 'Footprints':
         with open(yaml_path) as f:
             meta = yaml.safe_load(f) or {}
-        return Footprints([tuple(map(float, d)) for d in meta.get('discs', [])])
+        return Footprints([tuple(map(float, d[:3])) for d in meta.get('discs', [])])
 
     def blocked(self, x: float, y: float, margin: float = 0.03) -> bool:
         return any(math.hypot(x - a, y - b) < r + margin for a, b, r in self.discs)
