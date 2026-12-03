@@ -20,9 +20,8 @@ def _include(package, launch_file, arguments):
 def generate_launch_description():
     gazebo = get_package_share_directory('sirius_gazebo')
     sim = _include('sirius_gazebo', 'sirius_sim.launch.py', {
-        'world': PythonExpression(["'", os.path.join(gazebo, 'worlds', 'erc2025'),
-                                   "' + ('_real' if '", LaunchConfiguration('world_variant'),
-                                   "' == 'real' else '') + '.sdf'"]),
+        'world': PythonExpression(["'", os.path.join(gazebo, 'worlds', 'erc2025_'), "' + '",
+                                   LaunchConfiguration('level'), "' + '.sdf'"]),
         'manipulator': '6DOF',
         'nav2': 'false', 'moveit': 'false', 'rviz': 'false',
         'headless': LaunchConfiguration('headless')})
@@ -39,8 +38,10 @@ def generate_launch_description():
                     parameters=[{'use_sim_time': True}])
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='true', choices=['true', 'false']),
-        DeclareLaunchArgument('world_variant', default_value='basic', choices=['basic', 'real'],
-                              description='real - erc2025_real.sdf (kamienie, płyty, żwir)'),
+        DeclareLaunchArgument('level', default_value='base', choices=['base', 'medium', 'dense'],
+                              description='erc2025_<level>.sdf: base - terrain only, medium - '
+                                          'stones, slabs, gravel; dense - + large stones '
+                                          '(the scenario poses are those of erc2025)'),
         DeclareLaunchArgument('config', default_value=os.path.join(
             get_package_share_directory('probe_detector'), 'config', 'probe_detectors.yaml'),
                               description='Detector parameters (e.g. other model weights)'),

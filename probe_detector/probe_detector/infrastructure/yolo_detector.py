@@ -1,3 +1,4 @@
+import importlib
 from typing import List
 
 import numpy as np
@@ -8,7 +9,7 @@ from probe_detector.domain.probe import ProbeKeypoints
 
 class YoloPose3dDetector(ProbeKeypointDetector):
     def __init__(self, weights: str, imgsz: int, conf: float = 0.25, device: str = ''):
-        from probe_detector.infrastructure import pose3d_patch
+        importlib.import_module('probe_detector.infrastructure.pose3d_patch')
         from ultralytics import YOLO
         self._model = YOLO(weights)
         self._imgsz, self._conf, self._device = imgsz, conf, device or None
