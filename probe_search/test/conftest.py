@@ -1,0 +1,26 @@
+import numpy as np
+from probe_search.domain.params import SearchParams
+from probe_search.domain.terrain import Grid, HeightMap
+
+RES = 0.1
+
+
+def make_heightmap(fn, size_x=20.0, size_y=20.0, res=RES, origin=(0.0, 0.0)):
+    W, H = int(round(size_x / res)), int(round(size_y / res))
+    g = Grid(res, origin[0], origin[1], H, W)
+    cx, cy = g.centers()
+    return HeightMap(np.asarray(fn(cx, cy), float).reshape(H, W), g)
+
+
+def flat(cx, cy):
+    return np.zeros_like(cx)
+
+
+def ridge(x0=10.0, height=1.0, half_width=0.4):
+    def fn(cx, cy):
+        return np.maximum(0.0, height * (1.0 - np.abs(cx - x0) / half_width))
+    return fn
+
+
+def default_params() -> SearchParams:
+    return SearchParams()

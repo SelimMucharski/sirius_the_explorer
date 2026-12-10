@@ -1,0 +1,5 @@
+image: square_collision_heightmap.npy
+origin:
+- -16.5
+- -16.5
+resolution: 0.1
