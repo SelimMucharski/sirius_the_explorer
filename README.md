@@ -142,7 +142,7 @@ large rocks).
 | `erc2025` | `erc2026` | `square` |
 |:---:|:---:|:---:|
 | ![ERC 2025](media/yard_erc2025.jpg) | ![ERC 2026](media/yard_erc2026.jpg) | ![30 x 30 m square](media/yard_square.jpg) |
-| ERC 2025 Mars Yard | ERC 2026 Mars Yard, from the organizers' photogrammetric scan | Flat 30 x 30 m square |
+| ERC 2025 Mars Yard | ERC 2026 Mars Yard | Flat 30 x 30 m square |
 
 Probes are placed randomly on traversable terrain with a fixed random seed, either lying on the
 ground or stuck into it tip down.
